@@ -1,0 +1,21 @@
+# Build artifacts (target dir is on D:\cache anyway)
+/target/
+**/target/
+
+# Scan data, reports, logs — local only
+/data/
+*.log
+
+# Node (future UI phase)
+node_modules/
+dist/
+
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Env / secrets (LLM API keys must never be committed)
+.env
+.env.*

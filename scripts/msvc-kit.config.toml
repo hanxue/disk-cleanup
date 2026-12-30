@@ -1,0 +1,10 @@
+# msvc-kit configuration for this project (owner rule: caches on D:\cache, keep C: clean).
+# Used via: msvc-kit --config <this file> ...
+install_dir = "D:\\cache\\msvc-kit"
+cache_dir = "D:\\cache\\msvc-kit-cache"
+default_msvc_version = "latest"
+default_sdk_version = "10.0.26100.0"
+default_vs_channel = "auto"
+default_arch = "x64"
+verify_hashes = true
+parallel_downloads = 4

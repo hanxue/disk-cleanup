@@ -23,7 +23,8 @@ decision ON HOLD with owner (ADR-0006); do not start frontend work without askin
 - Crates:
   - dc-core: FileEntry/ScanMeta/Suggestion/RiskTier types; SQLite Db + ScanWriter + diff.
   - dc-scan: walk (jwalk) + subset; MFT engine (ntfs crate, 2-pass FRN path reconstruction);
-    volumes.rs (Win32 metadata + raw-read elevation probe).
+    volumes.rs (Win32 metadata + raw-read elevation probe); aligned.rs (sector-aligned block
+    reader over raw volumes — fixes ntfs-crate os-error-87 panic, see SCAN-MODES §2).
   - dc-engine: Rule/Heuristic traits, ScanContext, evaluate_all runner, SafetyPolicy skeleton
     (conservative placeholder prefixes; real catalog = Phase 2 owner workshop).
   - dc-report: ReportData + JSON/Markdown/inert-PS1 export, write_report.
@@ -63,6 +64,8 @@ decision ON HOLD with owner (ADR-0006); do not start frontend work without askin
 ## Next steps (in order)
 1. Elevated MFT smoke: owner runs `dc scan --mode mft --drive D` in an ADMIN terminal
    (dc.exe at D:\cache\cargo-target\disk-cleanup\debug\dc.exe); compare row counts vs walk.
+   NOTE: first attempt panicked with os error 87 (unaligned raw-volume read); FIXED via
+   dc-scan::aligned (2026-12-30) — needs owner re-run to confirm on a real elevated volume.
 2. Phase 2 workshop with owner: rules catalog + protected-path policy content.
 3. Ask owner for UI framework decision (ADR-0006) before any Tauri work.
 4. Optional: real full-drive walk scan when D: space allows (scan DB grows with file count;

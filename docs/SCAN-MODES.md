@@ -16,8 +16,14 @@ All modes emit the same `dc_core::FileEntry` shape into per-scan SQLite snapshot
 
 ## 2. mft — the WizTree method
 - Crate: `dc-scan::mft`, built on the `ntfs` crate.
-- Opens `\\.\C:` / `\\.\D:` as a READ-ONLY raw volume handle (1 MiB buffered reader),
-  validates the NTFS boot sector, locates `$MFT` (record 0) and enumerates every file record.
+- Opens `\\.\C:` / `\\.\D:` as a READ-ONLY raw volume handle behind a **sector-aligned block
+  reader** (`dc-scan::aligned`, 4 MiB blocks via `seek_read`), validates the NTFS boot sector,
+  locates `$MFT` (record 0) and enumerates every file record.
+  - Why aligned: raw volume handles reject reads whose offset/length aren't sector-aligned with
+    `ERROR_INVALID_PARAMETER` (os error 87). The `ntfs` crate reads via binrw byte-level calls, and
+    a plain `BufReader` lets unaligned fills through — this panicked mid boot-sector parse. The
+    adapter issues only 4096-aligned block reads and serves byte ranges from cache (regression
+    tests in `aligned.rs` enforce alignment via a fake volume that fails unaligned reads).
 - Pass 1: for each in-use record collect name (prefer Win32 namespace, then Dos 8.3),
   parent FRN (from `$FILE_NAME`), size (unnamed `$DATA` attribute `data_size`),
   mtime (`$STANDARD_INFORMATION`). Records 0–15 are NTFS metafiles and skipped (except root, FRN 5).

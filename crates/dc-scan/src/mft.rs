@@ -14,7 +14,6 @@
 
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::BufReader;
 
 use anyhow::{Context, Result};
 use ntfs::structured_values::NtfsFileNamespace;
@@ -47,7 +46,11 @@ pub fn scan_mft(
     let file = File::open(&path).with_context(|| {
         format!("opening raw volume {path} (MFT mode needs an elevated shell and NTFS)")
     })?;
-    let mut r = BufReader::with_capacity(1 << 20, file);
+    // Raw volume reads must be sector-aligned (offset AND length); the `ntfs`
+    // crate issues byte-level reads via binrw, so we interpose an aligned,
+    // block-cached reader. A plain BufReader lets unaligned fills through and
+    // Windows rejects them with ERROR_INVALID_PARAMETER (os error 87).
+    let mut r = crate::aligned::for_volume(file);
 
     let ntfs = Ntfs::new(&mut r).context("parsing NTFS boot sector (is this volume NTFS?)")?;
     let record_size = ntfs.file_record_size() as u64;

@@ -36,12 +36,14 @@ Feature-gated `dc-llm` (cargo feature `llm`, off by default). OpenAI-compatible 
 output is commentary, never actions or auto-approvals. Key via env var, never committed.
 Rationale: app must be fully autonomous without any LLM dependency; owner prefers hosted API.
 
-## ADR-0006 — UI framework: windows-reactor 0.108 / WinUI 3 (ACCEPTED, owner 2026-12-30)
-Decision: build the shell with `windows-reactor` 0.108 (Microsoft, from `microsoft/windows-rs`),
+## ADR-0006 — UI framework: windows-reactor 0.101.0 / WinUI 3 (ACCEPTED, owner 2026-12-30)
+Decision: build the shell with `windows-reactor` 0.101.0 (Microsoft, from `microsoft/windows-rs`),
 the Rust MVU framework over native WinUI 3, on Windows App SDK 2.6.4. Supersedes the Tauri
 placeholder and the earlier TS/Svelte/React candidates. Full constraints (elevation helper,
 virtualization/reconciliation, control-catalogue gaps, notifications, threading) recorded in
-docs/UI-REACTOR.md. Reactor is experimental/preview — pin the version, verify APIs before use.
+docs/UI-REACTOR.md. Reactor is experimental/preview. VERIFIED on crates.io 2026-12-30: latest is
+0.101.0 (whole windows-rs family lockstep; no 0.108 exists), MSRV 1.95 (our rustc 1.101.0 OK), and
+0.101.0 targets Windows App Runtime 2.6.4 (confirms the WinAppSDK pin).
 Rationale: owner wants a native Windows-only Fluent UI in Rust (no web stack), deep OS integration.
 Rejected: Tauri/WebView2 (web stack, memory overhead); GPUI/egui/Slint (non-native or non-WinUI).
 

@@ -11,7 +11,7 @@
 # (2.6.4) is NOT in winget — it ships via the aka.ms runtime installer and the
 # Microsoft.WindowsAppSDK NuGet package. Verified 2026-12-30.
 #
-# Version pinned: 2.6.4 (stable, released 2026-10-27). Framework: windows-reactor 0.108 (ADR-0006).
+# Version pinned: 2.6.4 (stable, released 2026-10-27). Framework: windows-reactor 0.101.0 (ADR-0006).
 [CmdletBinding()]
 param(
     # Also pre-fetch the build-time SDK NuGet (Microsoft.WindowsAppSDK 2.6.4) to the cache dir.
@@ -69,6 +69,6 @@ if ($FetchSdkNuGet) {
 }
 
 Write-Host ""
-Write-Host "WinAppSDK $version runtime installed. Next: scaffold the windows-reactor 0.108 crate"
+Write-Host "WinAppSDK $version runtime installed. Next: scaffold the windows-reactor 0.101.0 crate"
 Write-Host "(see docs/UI-REACTOR.md). Build-time SDK libs are restored from Microsoft.WindowsAppSDK"
 Write-Host "$version NuGet when the reactor crate builds — re-run with -FetchSdkNuGet to pre-stage."

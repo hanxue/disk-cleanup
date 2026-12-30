@@ -16,12 +16,12 @@
 - Separate gated module: recycle-bin MOVE only (`trash` crate), per-item explicit owner approval,
   protected-path enforcement, action audit log. Never auto-delete.
 
-## Phase 4 — UI / tray (UNBLOCKED: windows-reactor 0.108 chosen, ADR-0006; see docs/UI-REACTOR.md)
-- [ ] Install Windows App SDK 2.6.4 runtime (owner-run `scripts/install-winappsdk.ps1`, elevated).
-- [ ] Verify reactor 0.108 on the crates mirror + `VirtualList` Rust parity + per-binary /MANIFESTUAC wiring.
+## Phase 4 — UI / tray (UNBLOCKED: windows-reactor 0.101.0 chosen, ADR-0006; see docs/UI-REACTOR.md)
+- [x] Install Windows App SDK 2.6.4 runtime (owner-run `scripts/install-winappsdk.ps1`, elevated) — DONE 2026-12-30.
+- [x] Verify reactor crate (crates.io): latest **0.101.0** (no 0.108), MSRV 1.95, targets runtime 2.6.4; virtualization = `VirtualSource`+`keyed()` (no `VirtualList`). Per-binary /MANIFESTUAC still to confirm at scaffold.
 - [ ] Scaffold `dc-ui` (reactor WinUI 3 shell, tray, STA-thread discipline) + `dc-scan-helper`
       (elevated `requireAdministrator` MFT helper, ADR-0008); retire the `app/` Tauri placeholder.
-- [ ] Virtualized file table (VirtualList + SQLite LIMIT/OFFSET paging, stable keys, incremental updates).
+- [ ] Virtualized file table (`VirtualSource` + `keyed()`, SQLite LIMIT/OFFSET paging, stable keys, incremental updates).
 - [ ] Built-in scheduler + tray-balloon/in-app notifications; suggestion review/approval UX
       (destructive actions gated behind in-app confirmation — ADR-0001/0004).
 

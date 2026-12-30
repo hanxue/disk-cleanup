@@ -55,9 +55,20 @@ pub struct AlignedVolumeReader<R: ReadAt> {
 }
 
 impl<R: ReadAt> AlignedVolumeReader<R> {
+    /// Derives the readable size from `inner.size()`. Correct for regular files
+    /// and in-memory images. NOT for raw volume handles: a volume handle's
+    /// `File::metadata().len()` is 0 (GetFileSizeEx is meaningless on `\\.\C:`),
+    /// which makes every read return EOF. For volumes use [`Self::with_size`] /
+    /// [`for_volume`] and pass the real size from `GetDiskFreeSpaceExW`.
     pub fn new(inner: R) -> Self {
         let raw = inner.size();
-        let size = raw - (raw % ALIGN);
+        Self::with_size(inner, raw)
+    }
+
+    /// Build a reader with an explicit readable `size` (floored to [`ALIGN`]).
+    /// Use this for raw volume handles, whose size cannot be queried via metadata.
+    pub fn with_size(inner: R, size: u64) -> Self {
+        let size = size - (size % ALIGN);
         Self {
             inner,
             size,
@@ -147,10 +158,12 @@ impl ReadAt for std::fs::File {
     }
 }
 
-/// Convenience constructor for a raw volume `File`.
+/// Convenience constructor for a raw volume `File`. `size` MUST be the real volume
+/// size (e.g. `volumes::volume_total_bytes`, backed by GetDiskFreeSpaceExW) — a
+/// volume handle's `metadata().len()` is 0 and would make every read return EOF.
 #[cfg(windows)]
-pub fn for_volume(file: std::fs::File) -> AlignedVolumeReader<std::fs::File> {
-    AlignedVolumeReader::new(file)
+pub fn for_volume(file: std::fs::File, size: u64) -> AlignedVolumeReader<std::fs::File> {
+    AlignedVolumeReader::with_size(file, size)
 }
 
 #[cfg(test)]
@@ -233,5 +246,46 @@ mod tests {
         r.read_to_end(&mut got).unwrap();
         assert_eq!(got.len(), 4096);
         assert_eq!(got, &data[..4096]);
+    }
+
+    /// A source whose `size()` lies (returns 0) but whose `read_at` works — models
+    /// a raw volume handle, where `File::metadata().len()` is 0. Guards the
+    /// `for_volume`/`with_size` fix: `new()` would EOF immediately, `with_size` works.
+    struct ZeroSizeVolume {
+        data: Vec<u8>,
+    }
+    impl ReadAt for ZeroSizeVolume {
+        fn read_at(&self, buf: &mut [u8], offset: u64) -> io::Result<usize> {
+            if offset % ALIGN != 0 || (buf.len() as u64) % ALIGN != 0 {
+                return Err(io::Error::from_raw_os_error(87));
+            }
+            let start = offset as usize;
+            if start >= self.data.len() {
+                return Ok(0);
+            }
+            let end = (start + buf.len()).min(self.data.len());
+            let n = end - start;
+            buf[..n].copy_from_slice(&self.data[start..end]);
+            Ok(n)
+        }
+        fn size(&self) -> u64 {
+            0 // the bug: volume handles report 0 length via metadata
+        }
+    }
+
+    #[test]
+    fn explicit_size_reads_when_inner_size_is_zero() {
+        let data = fixture(8 * 4096);
+        let len = data.len() as u64;
+        // new() trusts inner.size()==0 -> immediate EOF (the production bug).
+        let mut a = AlignedVolumeReader::new(ZeroSizeVolume { data: data.clone() });
+        let mut got = Vec::new();
+        a.read_to_end(&mut got).unwrap();
+        assert!(got.is_empty(), "new() on a zero-size source must read nothing");
+        // with_size() given the real size -> reads correctly.
+        let mut b = AlignedVolumeReader::with_size(ZeroSizeVolume { data: data.clone() }, len);
+        let mut got2 = Vec::new();
+        b.read_to_end(&mut got2).unwrap();
+        assert_eq!(got2, data);
     }
 }

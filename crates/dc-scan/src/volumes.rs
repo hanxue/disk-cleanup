@@ -104,3 +104,15 @@ pub fn can_read_raw(drive: char) -> bool {
 pub fn is_elevated() -> bool {
     can_read_raw('C')
 }
+
+/// Total size of a fixed volume in bytes (via GetDiskFreeSpaceExW); 0 on failure.
+/// Raw volume handles report 0 length through `File::metadata()`, so MFT mode uses
+/// this to size the sector-aligned reader (see `aligned::for_volume`).
+pub fn volume_total_bytes(drive: char) -> u64 {
+    let root_w = wide(&format!("{drive}:\\"));
+    let mut total: u64 = 0;
+    unsafe {
+        GetDiskFreeSpaceExW(root_w.as_ptr(), std::ptr::null_mut(), &mut total, std::ptr::null_mut());
+    }
+    total
+}

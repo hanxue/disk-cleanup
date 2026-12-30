@@ -50,7 +50,15 @@ pub fn scan_mft(
     // crate issues byte-level reads via binrw, so we interpose an aligned,
     // block-cached reader. A plain BufReader lets unaligned fills through and
     // Windows rejects them with ERROR_INVALID_PARAMETER (os error 87).
-    let mut r = crate::aligned::for_volume(file);
+    // A raw volume handle reports 0 length via File::metadata(); size the aligned
+    // reader from the filesystem (GetDiskFreeSpaceExW) so it knows where EOF is.
+    // Without this the reader's size is 0 and the first boot-sector read fails with
+    // "failed to fill whole buffer".
+    let vol_size = crate::volumes::volume_total_bytes(drive);
+    if vol_size == 0 {
+        anyhow::bail!("cannot determine size of volume {drive}: (GetDiskFreeSpaceExW returned 0)");
+    }
+    let mut r = crate::aligned::for_volume(file, vol_size);
 
     let ntfs = Ntfs::new(&mut r).context("parsing NTFS boot sector (is this volume NTFS?)")?;
     let record_size = ntfs.file_record_size() as u64;

@@ -88,6 +88,6 @@ Reactor has **no** "launch elevated helper" API. MFT scanning needs admin, so:
 4. DONE — docs.rs states 0.101.0 **targets Windows App Runtime 2.6.4**, matching the owner install.
 
 ## Where this lands in the workspace
-- New crate(s) under `crates/` (e.g. `dc-ui` for the Reactor shell, `dc-scan-helper` for the
+- New crate(s) under `crates/` (e.g. `dc-app` for the Reactor shell, `dc-scan-helper` for the
   elevated MFT helper binary), consuming `dc-core` (DB) and `dc-engine` (suggestions) — never
   re-implementing scan/delete logic. The `app/` Tauri placeholder is retired.

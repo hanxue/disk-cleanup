@@ -18,7 +18,7 @@ files. An optional, feature-gated LLM advisory layer may comment on aggregate fi
 | `dc-report` | Ranking + export (JSON / Markdown / owner-run PS1) | write reports under `data/reports/` | execute exported scripts |
 | `dc-llm` | Optional advisory client (Bailian/OpenAI-compatible), feature `llm` | send aggregate summaries when explicitly enabled | send file contents; act on suggestions |
 | `dc-cli` | Binary `dc`: `volumes`, `scan`, `top`, `diff`, `report` | orchestrate the above | delete |
-| `dc-ui` (Phase 4) | windows-reactor 0.101.0 WinUI 3 shell (tray, review/approval UX) | read DB + suggestions; render | delete; block the STA UI thread on I/O |
+| `dc-app` (Phase 4) | windows-reactor 0.101.0 WinUI 3 shell (tray, review/approval UX) | read DB + suggestions; render | delete; block the STA UI thread on I/O |
 | `dc-scan-helper` (Phase 4) | Elevated (`requireAdministrator`) MFT scan helper launched by the UI | raw-volume MFT scan → DB | delete; run as the UI process |
 
 Dependency direction: `dc-cli -> {dc-scan, dc-engine, dc-report, dc-llm} -> dc-core`.

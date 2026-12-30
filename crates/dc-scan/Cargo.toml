@@ -1,0 +1,13 @@
+[package]
+name = "dc-scan"
+description = "Read-only scan engines (walk / NTFS MFT / subset) and volume metadata. Never writes to scanned paths."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dc-core.workspace = true
+anyhow.workspace = true
+jwalk.workspace = true
+ntfs.workspace = true
+windows-sys.workspace = true

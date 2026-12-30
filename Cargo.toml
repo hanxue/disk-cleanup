@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dc-core",
+    "crates/dc-scan",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[workspace.dependencies]
+dc-core = { path = "crates/dc-core" }
+dc-scan = { path = "crates/dc-scan" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+jwalk = "0.8"
+ntfs = "0.4"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security"] }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

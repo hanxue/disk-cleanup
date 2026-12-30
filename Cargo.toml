@@ -6,6 +6,7 @@ members = [
     "crates/dc-engine",
     "crates/dc-report",
     "crates/dc-llm",
+    "crates/dc-cli",
 ]
 
 [workspace.package]
@@ -20,6 +21,7 @@ dc-engine = { path = "crates/dc-engine" }
 dc-report = { path = "crates/dc-report" }
 dc-llm = { path = "crates/dc-llm" }
 anyhow = "1"
+clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }

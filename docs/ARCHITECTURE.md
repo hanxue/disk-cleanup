@@ -1,6 +1,6 @@
 # Architecture — disk-cleanup advisor
 
-Status: engine substrate done (M0–M2). UI decided: windows-reactor 0.108 / WinUI 3 (ADR-0006);
+Status: engine substrate done (M0–M2). UI decided: windows-reactor 0.101.0 / WinUI 3 (ADR-0006);
 see docs/UI-REACTOR.md. Read `DECISIONS.md` for the why; this doc is the what/where.
 
 ## Purpose
@@ -18,7 +18,7 @@ files. An optional, feature-gated LLM advisory layer may comment on aggregate fi
 | `dc-report` | Ranking + export (JSON / Markdown / owner-run PS1) | write reports under `data/reports/` | execute exported scripts |
 | `dc-llm` | Optional advisory client (Bailian/OpenAI-compatible), feature `llm` | send aggregate summaries when explicitly enabled | send file contents; act on suggestions |
 | `dc-cli` | Binary `dc`: `volumes`, `scan`, `top`, `diff`, `report` | orchestrate the above | delete |
-| `dc-ui` (Phase 4) | windows-reactor 0.108 WinUI 3 shell (tray, review/approval UX) | read DB + suggestions; render | delete; block the STA UI thread on I/O |
+| `dc-ui` (Phase 4) | windows-reactor 0.101.0 WinUI 3 shell (tray, review/approval UX) | read DB + suggestions; render | delete; block the STA UI thread on I/O |
 | `dc-scan-helper` (Phase 4) | Elevated (`requireAdministrator`) MFT scan helper launched by the UI | raw-volume MFT scan → DB | delete; run as the UI process |
 
 Dependency direction: `dc-cli -> {dc-scan, dc-engine, dc-report, dc-llm} -> dc-core`.
@@ -64,10 +64,10 @@ All modes emit the same `FileEntry` shape so downstream code is mode-agnostic.
   elevated helper binary (`dc-scan-helper`, `requireAdministrator`) for MFT mode (ADR-0008).
 
 ## UI shell (ADR-0006, Phase 4 — detail in UI-REACTOR.md)
-- windows-reactor 0.108 (Rust MVU over native WinUI 3, no XAML), on Windows App SDK 2.6.4
-  (`scripts/install-winappsdk.ps1`, owner-run). Experimental framework — pin + verify APIs.
+- windows-reactor 0.101.0 (Rust MVU over native WinUI 3, no XAML), on Windows App SDK 2.6.4
+  (`scripts/install-winappsdk.ps1`, owner-run). Preview framework; verified 0.101.0 targets runtime 2.6.4, MSRV 1.95.
 - Single STA UI thread: keep update/view fast; blocking work (scans, SQLite) via `spawn_background`.
-- File table = virtualized list (`VirtualList`/`LazyVStack`, SQLite LIMIT/OFFSET paging) with stable
+- File table = virtualized list (`VirtualSource` + `keyed()`, SQLite LIMIT/OFFSET paging) with stable
   keys + incremental updates — never rebuild-the-whole-Vec, never index-as-key. No DataGrid/charts
   in the Rust catalogue: ListView+templates for the table, windows-canvas/bar primitives for visuals.
 - Destructive actions gated behind in-app confirmation (ADR-0001/0004); reversible actions on click.

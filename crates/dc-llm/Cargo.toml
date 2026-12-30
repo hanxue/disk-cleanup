@@ -1,0 +1,18 @@
+[package]
+name = "dc-llm"
+description = "Optional, feature-gated LLM advisory layer (Bailian/OpenAI-compatible). Aggregates only, advisory only, off by default (ADR-0005)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+llm = ["dep:ureq"]
+
+[dependencies]
+dc-core.workspace = true
+dc-report.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq = { version = "2", features = ["json"], optional = true }

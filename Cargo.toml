@@ -3,6 +3,9 @@ resolver = "2"
 members = [
     "crates/dc-core",
     "crates/dc-scan",
+    "crates/dc-engine",
+    "crates/dc-report",
+    "crates/dc-llm",
 ]
 
 [workspace.package]
@@ -13,8 +16,12 @@ rust-version = "1.85"
 [workspace.dependencies]
 dc-core = { path = "crates/dc-core" }
 dc-scan = { path = "crates/dc-scan" }
+dc-engine = { path = "crates/dc-engine" }
+dc-report = { path = "crates/dc-report" }
+dc-llm = { path = "crates/dc-llm" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
 jwalk = "0.8"
 ntfs = "0.4"

@@ -1,0 +1,10 @@
+[package]
+name = "dc-engine"
+description = "Rule/heuristic contracts and safety policy for cleanup suggestions. NO rules content yet — co-designed with owner (Phase 2)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dc-core.workspace = true
+anyhow.workspace = true

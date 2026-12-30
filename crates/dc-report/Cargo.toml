@@ -1,0 +1,12 @@
+[package]
+name = "dc-report"
+description = "Ranking + export of scan findings and suggestions (JSON / Markdown / inert owner-run PS1). Never executes anything."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dc-core.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,6 @@
+# Canonical toolchain for this project: MSVC (scripts/build.ps1 wires the SDK env).
+# Pins IDE rust-analyzer and bare terminal cargo alike, independent of rustup default.
+# MSRV floor 1.95 is enforced by Cargo.toml rust-version; windows-reactor 0.100+ needs Rust 2024
+# edition + MSRV 1.95 (the UI crates set edition = "2024"). stable-msvc resolves to 1.101.0 here.
+[toolchain]
+channel = "stable-x86_64-pc-windows-msvc"

@@ -11,8 +11,11 @@ members = [
 
 [workspace.package]
 version = "0.1.0"
+# Engine crates stay on edition 2021. The windows-reactor UI crates (dc-ui, dc-scan-helper)
+# MUST override to edition = "2024" — reactor 0.100+ requires Rust 2024 + MSRV 1.95.
 edition = "2021"
-rust-version = "1.85"
+# MSRV floor for the whole workspace (reactor 0.100+ needs 1.95). Enforced by cargo; we build on 1.101.0.
+rust-version = "1.95"
 
 [workspace.dependencies]
 dc-core = { path = "crates/dc-core" }
@@ -28,6 +31,10 @@ rusqlite = { version = "0.32", features = ["bundled"] }
 jwalk = "0.8"
 ntfs = "0.4"
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security"] }
+# Phase 4 UI pins — ADD THESE WHEN dc-ui/dc-scan-helper ARE SCAFFOLDED (declaring them now triggers
+# "unused workspace dependency" warnings): windows-reactor = "=0.101.0"; and ONLY if we call WinRT
+# directly (AppNotification/ShellExecute), windows = "=0.101.0". Use EXACT pins (`=`), never caret —
+# 0.x minors break. Reactor + Windows App Runtime (2.6.4) upgrade in LOCKSTEP. See docs/UI-REACTOR-PLAN.md.
 
 [profile.release]
 lto = "thin"

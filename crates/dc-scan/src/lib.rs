@@ -8,6 +8,7 @@
 //! Safety contract (ADR-0004): every handle opened here is READ-ONLY.
 //! This crate never writes, moves or deletes anything on scanned volumes.
 
+pub mod aligned;
 pub mod mft;
 pub mod volumes;
 pub mod walk;

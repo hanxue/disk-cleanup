@@ -1,0 +1,21 @@
+# Project-local cargo config (no global changes) — see ADR-0007.
+# China mirror for crates.io + sccache wrapper (SCCACHE_DIR=D:\cache\sccache is a user env var).
+# USTC primary (rsproxy's static CDN lf9-static.rsproxy.cn timed out repeatedly on 2026-12-30).
+
+[source.crates-io]
+replace-with = "ustc"
+
+[source.ustc]
+registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
+
+# Fallback if USTC misbehaves: uncomment and switch replace-with to "rsproxy-sparse".
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[net]
+git-fetch-with-cli = true
+
+[env]
+RUSTC_WRAPPER = "sccache"
+# D: is space-critical; cap the compile cache (owner decision 2026-12-30: trim 4G -> 2G, LRU eviction).
+SCCACHE_CACHE_SIZE = "2G"

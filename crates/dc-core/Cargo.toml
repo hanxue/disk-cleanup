@@ -1,0 +1,11 @@
+[package]
+name = "dc-core"
+description = "Domain types and SQLite scan storage for the disk-cleanup advisor. No delete APIs by design (ADR-0004)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+rusqlite.workspace = true

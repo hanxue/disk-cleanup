@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dc-core",
+    "crates/dc-scan",
+    "crates/dc-engine",
+    "crates/dc-report",
+    "crates/dc-llm",
+    "crates/dc-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+
+[workspace.dependencies]
+dc-core = { path = "crates/dc-core" }
+dc-scan = { path = "crates/dc-scan" }
+dc-engine = { path = "crates/dc-engine" }
+dc-report = { path = "crates/dc-report" }
+dc-llm = { path = "crates/dc-llm" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+jwalk = "0.8"
+ntfs = "0.4"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security"] }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

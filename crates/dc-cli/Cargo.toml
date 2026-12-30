@@ -1,0 +1,23 @@
+[package]
+name = "dc-cli"
+description = "Headless CLI for the disk-cleanup advisor: scan, index, report. Never deletes files."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "dc"
+path = "src/main.rs"
+
+[features]
+default = []
+llm = ["dep:dc-llm"]
+
+[dependencies]
+dc-core.workspace = true
+dc-scan.workspace = true
+dc-engine.workspace = true
+dc-report.workspace = true
+dc-llm = { workspace = true, optional = true }
+clap.workspace = true
+anyhow.workspace = true

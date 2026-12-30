@@ -1,7 +1,7 @@
 # Architecture — disk-cleanup advisor
 
-Status: M0 bootstrap. Engine-first; UI framework undecided (owner hold).
-Read `DECISIONS.md` for the why; this doc is the what/where.
+Status: engine substrate done (M0–M2). UI decided: windows-reactor 0.108 / WinUI 3 (ADR-0006);
+see docs/UI-REACTOR.md. Read `DECISIONS.md` for the why; this doc is the what/where.
 
 ## Purpose
 Periodically scan C: and D: (focus C:), index what occupies space, and produce ranked,
@@ -18,7 +18,8 @@ files. An optional, feature-gated LLM advisory layer may comment on aggregate fi
 | `dc-report` | Ranking + export (JSON / Markdown / owner-run PS1) | write reports under `data/reports/` | execute exported scripts |
 | `dc-llm` | Optional advisory client (Bailian/OpenAI-compatible), feature `llm` | send aggregate summaries when explicitly enabled | send file contents; act on suggestions |
 | `dc-cli` | Binary `dc`: `volumes`, `scan`, `top`, `diff`, `report` | orchestrate the above | delete |
-| `app/` | Tauri v2 shell — placeholder until owner picks UI framework | — | — |
+| `dc-ui` (Phase 4) | windows-reactor 0.108 WinUI 3 shell (tray, review/approval UX) | read DB + suggestions; render | delete; block the STA UI thread on I/O |
+| `dc-scan-helper` (Phase 4) | Elevated (`requireAdministrator`) MFT scan helper launched by the UI | raw-volume MFT scan → DB | delete; run as the UI process |
 
 Dependency direction: `dc-cli -> {dc-scan, dc-engine, dc-report, dc-llm} -> dc-core`.
 No crate depends on `dc-cli`. `dc-engine` never depends on `dc-scan` (it consumes DB rows,
@@ -59,8 +60,18 @@ All modes emit the same `FileEntry` shape so downstream code is mode-agnostic.
 
 ## Scheduling / run model (ADR-0002)
 - Interim: headless `dc` CLI + Windows Task Scheduler (`scripts/register-scan-task.ps1`, M2+).
-- Target: tray-resident Tauri app with built-in scheduler; launches elevated scan helper
-  (UAC) for MFT mode. Built only after the UI framework decision.
+- Target: tray-resident windows-reactor (WinUI 3) app with built-in scheduler; launches a separate
+  elevated helper binary (`dc-scan-helper`, `requireAdministrator`) for MFT mode (ADR-0008).
+
+## UI shell (ADR-0006, Phase 4 — detail in UI-REACTOR.md)
+- windows-reactor 0.108 (Rust MVU over native WinUI 3, no XAML), on Windows App SDK 2.6.4
+  (`scripts/install-winappsdk.ps1`, owner-run). Experimental framework — pin + verify APIs.
+- Single STA UI thread: keep update/view fast; blocking work (scans, SQLite) via `spawn_background`.
+- File table = virtualized list (`VirtualList`/`LazyVStack`, SQLite LIMIT/OFFSET paging) with stable
+  keys + incremental updates — never rebuild-the-whole-Vec, never index-as-key. No DataGrid/charts
+  in the Rust catalogue: ListView+templates for the table, windows-canvas/bar primitives for visuals.
+- Destructive actions gated behind in-app confirmation (ADR-0001/0004); reversible actions on click.
+- Notifications: tray balloon + in-app card (direct WinRT via `windows` crate later if needed).
 
 ## LLM option (ADR-0005)
 - Cargo feature `llm` on `dc-llm`; default build has zero network code paths.
@@ -72,4 +83,5 @@ All modes emit the same `FileEntry` shape so downstream code is mode-agnostic.
 - `.cargo/config.toml`: rsproxy.cn sparse registry (China mirror), `RUSTC_WRAPPER=sccache`.
 - User env: `RUSTUP_HOME=D:\cache\rustup`, `CARGO_HOME=D:\cache\cargo`,
   `CARGO_TARGET_DIR=D:\cache\cargo-target\disk-cleanup`, `SCCACHE_DIR=D:\cache\sccache`.
-- MSVC Build Tools 2022 + WebView2 already present (Tauri-ready when UI phase starts).
+- MSVC Build Tools 2022 + msvc-kit Windows SDK 10.0.26100 on D:\cache (build via scripts/build.ps1).
+- Phase 4 adds Windows App SDK 2.6.4 (owner-run scripts/install-winappsdk.ps1) for windows-reactor.

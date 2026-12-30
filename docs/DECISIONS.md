@@ -10,10 +10,11 @@ Rationale: owner mandate "NEVER directly delete any files"; recoverability + hum
 Rejected: suggestions-only forever (owner wants eventual gated action); direct delete (forbidden).
 
 ## ADR-0002 — Run model: tray-resident + scheduler, CLI interim (ACCEPTED, owner 2026-12-30)
-Target: Tauri tray app with built-in periodic scheduler and notifications.
+Target: native WinUI tray app (windows-reactor, see ADR-0006) with built-in periodic scheduler
+and notifications; launches a separate elevated helper for MFT scans (see ADR-0008).
 Interim (engine-first phases): headless CLI + Windows Task Scheduler registration script.
-Rationale: owner chose tray-resident; UI framework is on hold so CLI keeps progress unblocked.
-Rejected: pure on-demand app; CLI-first-forever.
+Rationale: owner chose tray-resident; engine-first kept progress unblocked while UI was on hold.
+Rejected: pure on-demand app; CLI-first-forever; Tauri/WebView2 shell (superseded by ADR-0006).
 
 ## ADR-0003 — Scan substrate: three modes (ACCEPTED, owner 2026-12-30)
 1. Full walk (jwalk, parallel, no reparse-point following).
@@ -35,9 +36,23 @@ Feature-gated `dc-llm` (cargo feature `llm`, off by default). OpenAI-compatible 
 output is commentary, never actions or auto-approvals. Key via env var, never committed.
 Rationale: app must be fully autonomous without any LLM dependency; owner prefers hosted API.
 
-## ADR-0006 — UI framework ON HOLD (OWNER PENDING, 2026-12-30)
-Engine-first. Owner is researching frontend options; ASK OWNER before any Tauri/frontend work.
-Candidates discussed: vanilla TS+Vite, Svelte, React. No decision recorded yet.
+## ADR-0006 — UI framework: windows-reactor 0.108 / WinUI 3 (ACCEPTED, owner 2026-12-30)
+Decision: build the shell with `windows-reactor` 0.108 (Microsoft, from `microsoft/windows-rs`),
+the Rust MVU framework over native WinUI 3, on Windows App SDK 2.6.4. Supersedes the Tauri
+placeholder and the earlier TS/Svelte/React candidates. Full constraints (elevation helper,
+virtualization/reconciliation, control-catalogue gaps, notifications, threading) recorded in
+docs/UI-REACTOR.md. Reactor is experimental/preview — pin the version, verify APIs before use.
+Rationale: owner wants a native Windows-only Fluent UI in Rust (no web stack), deep OS integration.
+Rejected: Tauri/WebView2 (web stack, memory overhead); GPUI/egui/Slint (non-native or non-WinUI).
+
+## ADR-0008 — Elevated MFT scan via separate helper binary (ACCEPTED, owner 2026-12-30)
+Reactor has no first-class "launch elevated helper" API, so elevation is done with a SEPARATE
+helper binary carrying a `requireAdministrator` manifest while the UI stays `asInvoker`. Set the
+level via `/MANIFESTUAC:level='requireAdministrator'` PER BINARY (link.exe always merges a default
+asInvoker fragment and mt.exe rejects two conflicting levels, so a lone .manifest file fails).
+Precedent: `punktfunk-setup-win`. UI (asInvoker) launches helper (UAC) for MFT raw-volume scans.
+Rationale: MFT mode needs admin (ADR-0003); least-privilege — only the helper elevates.
+Rejected: elevating the whole UI (worse UX/security); manifest-file-only approach (linker conflict).
 
 ## ADR-0007 — Toolchain homes on D:\cache, rsproxy mirror (ACCEPTED, plan approval 2026-12-30)
 Rust stable via rsproxy.cn; user env `RUSTUP_HOME=D:\cache\rustup`, `CARGO_HOME=D:\cache\cargo`,
